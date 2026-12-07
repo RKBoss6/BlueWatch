@@ -237,12 +237,17 @@ struct LockedWebView: UIViewRepresentable {
             )
         )
 
-        
-        ucc.addUserScript(WKUserScript(source: """
-        var s = document.createElement('style');
-        s.textContent = '.tile .tile-content br{line-height:normal !important;padding:0 !important}';
-        document.documentElement.appendChild(s);
-        """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        ucc.addUserScript(
+            WKUserScript(
+                source: """
+                    var s = document.createElement('style');
+                    s.textContent = '.tile .tile-content br{line-height:normal !important;padding:0 !important}';
+                    document.documentElement.appendChild(s);
+                    """,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            )
+        )
         // 4. Register message handlers
         ucc.add(context.coordinator, name: "bluetooth")
         ucc.add(context.coordinator, name: "consoleLog")
@@ -354,7 +359,16 @@ struct WebView: View {
 
         }
         .background(.white)
+        .onAppear {
+            if(Settings.shared.keepScreenAwakeOnAppLoader){
+                UIApplication.shared.isIdleTimerDisabled = true
+            }
+        }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
     }
+    
 }
 
 #Preview {

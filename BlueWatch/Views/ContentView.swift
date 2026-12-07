@@ -5,7 +5,6 @@
 //  Created by Kabir Onkar on 2/28/25.
 //
 
-import CoreBluetooth
 import StoreKit
 import SwiftUI
 
@@ -70,13 +69,12 @@ struct ContentView: View {
         .sheet(isPresented: $showWhatsNewSheet) {
             LanguageOnboarding()
         }
-        .onAppear(){
-            Task{
-               await  AuthManager.shared.requestHealthAuthorization()
+        .onAppear {
+            Task {
+                await AuthManager.shared.requestHealthAuthorization()
             }
-            
+
         }
-       
 
     }
 

@@ -32,7 +32,7 @@ struct ThumbSettingsScreen: View {
              .listRowBackground(Color.clear)
              */
 
-            Section ("Visibility"){
+            Section("Visibility") {
                 VStack(spacing: 16) {
                     Toggle(isOn: $settings.showHrThumb) {
                         Text("Show Heart Rate Metric")
@@ -75,11 +75,11 @@ struct ThumbSettingsScreen: View {
 
                 }
                 .liquidGlassFormItem()
-                
+
             }
             .listRowBackground(Color.clear)
 
-            Section ("Graphs"){
+            Section("Graphs") {
                 VStack(spacing: 16) {
                     Toggle(isOn: $settings.showGraphAverages) {
                         Text("Show Averages")
@@ -146,12 +146,12 @@ struct WatchSettingsScreen: View {
                         NavigationLink(destination: ThumbSettingsScreen()) {
                             Text("Metrics")
                         }
-                        
-                        if #available(iOS 26.0, *){
+
+                        if #available(iOS 26.0, *) {
                             Divider()
                             Toggle(isOn: $settings.showGlassEffects) {
                                 Text("Use Glass UI")
-                                
+
                             }
                             .tint(.accentColor)
                         }
@@ -162,7 +162,7 @@ struct WatchSettingsScreen: View {
                 } header: {
                     Text("UI")
                 }
-                
+
                 .listRowBackground(Color.clear)
 
                 Section {
@@ -230,7 +230,7 @@ struct WatchSettingsScreen: View {
                 }
 
                 .listRowBackground(Color.clear)
-                
+
                 Section {
                     VStack(spacing: 16) {
 
@@ -310,7 +310,7 @@ struct WatchSettingsScreen: View {
                     .liquidGlassFormItem()
                 }
                 .listRowBackground(Color.clear)
-                Section(header: Text("Web View")) {
+                Section(header: Text("Web View"),footer: Text("Keeps screen awake when app loader is displayed to prevent sleeping while uploading apps")) {
                     VStack(spacing: 16) {
                         HStack {
                             Text("Web URL:")
@@ -329,9 +329,13 @@ struct WatchSettingsScreen: View {
                         }
                         .tint(.accentColor)
 
-                        /*
+                       
                             Divider()
-
+                        Toggle(isOn: $settings.keepScreenAwakeOnAppLoader) {
+                            Text("Keep Screen Awake")
+                        }
+                        .tint(.accentColor)
+/*
                         Toggle(isOn:$settings.enableHScroll) {
                             Text("Enable Horizontal Scrolling")
                         }

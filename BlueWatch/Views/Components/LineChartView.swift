@@ -1,4 +1,3 @@
-
 import Charts
 import SwiftData
 import SwiftUI
@@ -17,8 +16,10 @@ struct LineChartView: View {
     let hoursMarked: Int
     let showAverage: Bool
     let isThumbnail: Bool
-    let date:Date
+    let date: Date
+    let dataType:DataType
     @State private var selectedX: Date? = nil
+    @ObservedObject var observableData:ObservableData = ObservableData.shared
 
     var timeRange: ClosedRange<Date> {
         if let xDomain {
@@ -28,8 +29,12 @@ struct LineChartView: View {
         if !isThumbnail {
             let calendar = Calendar.current
             let startOfDay = calendar.startOfDay(for: date)
-            let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)!
-                .addingTimeInterval(-1)
+            let endOfDay = calendar.date(
+                byAdding: .day,
+                value: 1,
+                to: startOfDay
+            )!
+            .addingTimeInterval(-1)
             return startOfDay...endOfDay
         }
 
@@ -48,6 +53,7 @@ struct LineChartView: View {
     }
 
     init(
+        dataType:DataType,
         data: [ChartData],
         color: Color,
         isTimewise: Bool,
@@ -60,7 +66,7 @@ struct LineChartView: View {
         hoursMarked: Int = 6,
         showAverage: Bool,
         isThumbnail: Bool,
-        date:Date = Date()
+        date: Date = Date()
     ) {
 
         self.data = data
@@ -76,6 +82,7 @@ struct LineChartView: View {
         self.showAverage = showAverage
         self.isThumbnail = isThumbnail
         self.date = date
+        self.dataType=dataType
     }
 
     var body: some View {
@@ -89,8 +96,14 @@ struct LineChartView: View {
                 RuleMark(x: .value("End", timeRange.upperBound))
                     .foregroundStyle(.clear)
 
-                if let average = displayedAverage {
+                if let average = displayedAverage , dataType != .hrv  {
                     RuleMark(y: .value("Average", average))
+                        .foregroundStyle(.gray)
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [6, 4]))
+                }
+                
+                if let hrvBaseline = observableData.hrvBaseline, dataType == .hrv {
+                    RuleMark(y: .value("Baseline", hrvBaseline))
                         .foregroundStyle(.gray)
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [6, 4]))
                 }
@@ -104,7 +117,7 @@ struct LineChartView: View {
                         )
                         .symbol(.circle)
                         .foregroundStyle(color)
-                        
+
                     } else {
                         LineMark(
                             x: .value("Time", item.x),
@@ -130,10 +143,10 @@ struct LineChartView: View {
 
                 if interactive {
                     if let selectedX,
-                       let selectedPoint = displayedData.min(by: {
-                           abs($0.x.timeIntervalSince(selectedX))
-                               < abs($1.x.timeIntervalSince(selectedX))
-                       })
+                        let selectedPoint = displayedData.min(by: {
+                            abs($0.x.timeIntervalSince(selectedX))
+                                < abs($1.x.timeIntervalSince(selectedX))
+                        })
                     {
 
                         RuleMark(x: .value("Selected", selectedPoint.x))
@@ -145,19 +158,28 @@ struct LineChartView: View {
 
                                 VStack {
                                     if isTimewise {
-                                        Text(selectedPoint.x.formatted(.dateTime.hour().minute()))
-                                            .font(
-                                                .system(.caption, design: .rounded)
+                                        Text(
+                                            selectedPoint.x.formatted(
+                                                .dateTime.hour().minute()
                                             )
-                                            .fontWeight(.semibold)
-                                            .foregroundStyle(.gray)
+                                        )
+                                        .font(
+                                            .system(.caption, design: .rounded)
+                                        )
+                                        .fontWeight(.semibold)
+                                        .foregroundStyle(.gray)
                                     } else {
-                                        Text(selectedPoint.x.formatted(.dateTime.month(.abbreviated).day()))
-                                            .font(
-                                                .system(.caption, design: .rounded)
+                                        Text(
+                                            selectedPoint.x.formatted(
+                                                .dateTime.month(.abbreviated)
+                                                    .day()
                                             )
-                                            .fontWeight(.semibold)
-                                            .foregroundStyle(.gray)
+                                        )
+                                        .font(
+                                            .system(.caption, design: .rounded)
+                                        )
+                                        .fontWeight(.semibold)
+                                        .foregroundStyle(.gray)
                                     }
 
                                     Text(
@@ -168,13 +190,29 @@ struct LineChartView: View {
                                             .bold()
                                     )
 
-                                    if let avg = displayedAverage {
+                                    if let avg = displayedAverage, dataType != .hrv {
                                         Text(
                                             "Avg: \(avg, specifier: "%.0f")\(unitSuffix.isEmpty ? "" : "" + unitSuffix)"
                                         )
                                         .font(
-                                            .system(.subheadline, design: .rounded)
-                                                .bold()
+                                            .system(
+                                                .subheadline,
+                                                design: .rounded
+                                            )
+                                            .bold()
+                                        )
+                                    }
+                                    
+                                    if let hrvBaseline = observableData.hrvBaseline, dataType == .hrv {
+                                        Text(
+                                            "Baseline: \(hrvBaseline, specifier: "%.0f")\(                                            Utils.unitSuffix(dataType: dataType))"
+                                        )
+                                        .font(
+                                            .system(
+                                                .subheadline,
+                                                design: .rounded
+                                            )
+                                            .bold()
                                         )
                                     }
                                 }
@@ -195,20 +233,29 @@ struct LineChartView: View {
                     AxisMarks(
                         values: .stride(
                             by: .hour,
-                            count: Int(round(timeAgoSeconds / 60 / 60 / Double(hoursMarked)))
+                            count: Int(
+                                round(
+                                    timeAgoSeconds / 60 / 60
+                                        / Double(hoursMarked)
+                                )
+                            )
                         )
                     ) { value in
                         AxisGridLine()
                         AxisTick()
                         AxisValueLabel(
-                            format: .dateTime.hour(.defaultDigits(amPM: .narrow)).minute()
+                            format: .dateTime.hour(
+                                .defaultDigits(amPM: .narrow)
+                            ).minute()
                         )
                     }
                 } else {
                     AxisMarks(values: .stride(by: .day, count: 1)) { value in
                         AxisGridLine()
                         AxisTick()
-                        AxisValueLabel(format: .dateTime.month(.abbreviated).day())
+                        AxisValueLabel(
+                            format: .dateTime.month(.abbreviated).day()
+                        )
                     }
                 }
             }
@@ -228,4 +275,3 @@ struct LineChartView: View {
         .padding()
     }
 }
-

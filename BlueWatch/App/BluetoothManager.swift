@@ -2426,7 +2426,7 @@ extension BLEManager: CBCentralManagerDelegate {
         )
 
         DispatchQueue.main.async {
-            LocalData.shared.battery = "--"
+            ObservableData.shared.battery = "--"
         }
 
         DispatchQueue.main.async {

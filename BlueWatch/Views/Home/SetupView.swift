@@ -80,26 +80,26 @@ struct SetupView: View {
                 .padding(.top)
             Spacer()
 
-            if(type == .health){
-                if(colorScheme == .dark){
+            if type == .health {
+                if colorScheme == .dark {
                     Image(icon)
                         .resizable()
                         .scaledToFit()
                         .frame(width: 180, height: 180)
-                        .padding(.vertical,60)
+                        .padding(.vertical, 60)
                         .colorInvert()
-                }else{
+                } else {
                     Image(icon)
                         .resizable()
                         .scaledToFit()
                         .frame(width: 180, height: 180)
-                        .padding(.vertical,60)
+                        .padding(.vertical, 60)
                 }
 
-            }else{
+            } else {
                 Image(systemName: icon)
                     .font(.system(size: 100))
-                    .padding(.vertical,60)
+                    .padding(.vertical, 60)
             }
             Text(body1Text)
                 .padding()
@@ -109,7 +109,6 @@ struct SetupView: View {
                 .padding()
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-
 
             Spacer()
 
@@ -142,16 +141,16 @@ struct SetupView: View {
             .liquidGlassButton()
 
             .padding(.horizontal)
-            if(isPreview){
+            if isPreview {
                 Button {
                     navigateToNextScreen = true
                 } label: {
                     Text("Skip")
                         .frame(maxWidth: .infinity, maxHeight: 30)
-                    
+
                 }
             }
-           
+
         }.navigationTitle(String("App Permissions"))
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(isPresented: $navigateToNextScreen) {

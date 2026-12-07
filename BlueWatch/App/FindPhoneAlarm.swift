@@ -9,7 +9,6 @@ import UIKit
 
 class FindPhoneAlarm: NSObject, AVAudioPlayerDelegate {
     private var audioPlayer: AVAudioPlayer?
-    private var backgroundTaskID: UIBackgroundTaskIdentifier = .invalid
 
     public var isActive: Bool {
         audioPlayer?.isPlaying ?? false
@@ -137,12 +136,12 @@ class FindPhoneAlarm: NSObject, AVAudioPlayerDelegate {
 
         do {
             try session.setCategory(
-                .playback,
+                .playAndRecord,
                 mode: .default,
                 options: [.duckOthers]
             )
             try session.setActive(true)
-            try session.overrideOutputAudioPort(.speaker)
+           try session.overrideOutputAudioPort(.speaker)
             // 3. Maximize volume after capturing original volume
             setSystemVolume(1.0)
         } catch {
@@ -167,7 +166,7 @@ class FindPhoneAlarm: NSObject, AVAudioPlayerDelegate {
         do {
             audioPlayer = try AVAudioPlayer(contentsOf: url)
             audioPlayer?.delegate = self
-            audioPlayer?.volume = 1.1
+            audioPlayer?.volume = 1
             audioPlayer?.numberOfLoops = 3
             audioPlayer?.prepareToPlay()
 
@@ -185,13 +184,14 @@ class FindPhoneAlarm: NSObject, AVAudioPlayerDelegate {
     }
 
     func stop() {
+        stopVibration()
+
         guard isActive else { return }
 
         if Settings.shared.showFindPhoneNotification {
             showNotification()
         }
 
-        stopVibration()
         audioPlayer?.stop()
         audioPlayer = nil
 
@@ -239,8 +239,8 @@ class FindPhoneAlarm: NSObject, AVAudioPlayerDelegate {
     // MARK: - Private
 
     private func endBackgroundTask() {
-        guard backgroundTaskID != .invalid else { return }
-        UIApplication.shared.endBackgroundTask(backgroundTaskID)
-        backgroundTaskID = .invalid
+        guard backgroundTaskIdentifier != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundTaskIdentifier)
+        backgroundTaskIdentifier = .invalid
     }
 }

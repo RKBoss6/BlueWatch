@@ -82,7 +82,7 @@ class CommandInterpreter {
             )
 
             DispatchQueue.main.async {
-                LocalData.shared.battery = String(Int(batt))
+                ObservableData.shared.battery = String(Int(batt))
                 logger.log("batt updated")
             }
 

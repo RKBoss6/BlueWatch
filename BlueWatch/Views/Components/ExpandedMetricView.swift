@@ -110,7 +110,7 @@ struct ExpandedMetricView: View {
                         .tint(color) // Changes icon color
                 }
                 Spacer()
-                Text(displayDate)
+                ChooseMetricDateView(selected:$selectedDay)
                 Spacer()
                 Button(action: {
                     moveDay(by: 1)
@@ -123,6 +123,7 @@ struct ExpandedMetricView: View {
                 .opacity(calendar.isDateInToday(selectedDay) ? 0.4 : 1)
                 Spacer()
             }
+            
             HStack{
                 if(dataType != .battery){
                     Button{
@@ -133,8 +134,7 @@ struct ExpandedMetricView: View {
                         Text("View in Health")
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(color)
-                    .opacity(0.8)
+                    .tint(color.opacity(0.7))
                     .padding(.horizontal,6)
                     
                 }
@@ -145,8 +145,7 @@ struct ExpandedMetricView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(calendar.isDate(Date.now, inSameDayAs: selectedDay))
-                .tint(color)
-                .opacity(0.8)
+                .tint(color.opacity(0.7))
                 .padding(.horizontal,6)
                 
                 
@@ -191,7 +190,20 @@ struct ExpandedMetricView: View {
             ChartData(x: start.addingTimeInterval(23 * 60 * 60), y: 63)
         ]
     }
+    
+    struct ChooseMetricDateView:View{
+        @Binding var selected:Date
+        var body:some View{
+            DatePicker(
+                   "",
+                   selection: $selected,
+                   displayedComponents: [.date]
+               )
+            .labelsHidden()
+        }
+    }
 }
+
 
 #Preview {
     ExpandedMetricView(title: "HRV", dataType: .hrv, color:.graphPink)

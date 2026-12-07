@@ -63,9 +63,12 @@ class HealthManager {
                     //logger.log("HR: \(err!)")
                 }
             }
+            
         }
         
-        
+        if let baseline = data["baseline"] as? Double {
+            ObservableData.shared.hrvBaseline=baseline
+        }
         
         
     }

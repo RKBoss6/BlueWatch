@@ -105,28 +105,30 @@ struct ChooseDeviceScreen: View {
 struct WelcomeRequirementsView: View {
     @Environment(\.colorScheme) var colorScheme
     var body: some View {
-        VStack{
+        VStack {
             Text("Required")
                 .font(.title)
                 .bold()
-                .padding(.bottom,40)
+                .padding(.bottom, 40)
             Image(systemName: "macbook.and.applewatch")
                 .font(.system(size: 120))
                 .fontWeight(.light)
-                .padding(.vertical,30)
-            Text("In order for BlueWatch to communicate with your watch, the 'BlueWatch' app must be installed on your Bangle.js via the App Loader.")
-                .padding(.bottom)
-                .padding(.top,40)
-                .padding(.horizontal)
-                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 30)
+            Text(
+                "In order for BlueWatch to communicate with your watch, the 'BlueWatch' app must be installed on your Bangle.js via the App Loader."
+            )
+            .padding(.bottom)
+            .padding(.top, 40)
+            .padding(.horizontal)
+            .fixedSize(horizontal: false, vertical: true)
 
-
-            Text("The iOS integration app must also be installed in order for you to see iPhone notifications on your watch.")
-                .padding(.horizontal,20)
-                .fixedSize(horizontal: false, vertical: true)
+            Text(
+                "The iOS integration app must also be installed in order for you to see iPhone notifications on your watch."
+            )
+            .padding(.horizontal, 20)
+            .fixedSize(horizontal: false, vertical: true)
 
             Spacer()
-         
 
             NavigationLink(
                 destination: SetupView(
@@ -152,9 +154,8 @@ struct WelcomeRequirementsView: View {
     }
 }
 #Preview {
-    NavigationStack{
+    NavigationStack {
         WelcomeScreen()
             .environmentObject(BLEManager.shared)
     }
 }
-

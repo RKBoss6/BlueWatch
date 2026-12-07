@@ -13,26 +13,41 @@ struct LiquidGlassModifier: ViewModifier {
     @StateObject var settings: Settings = Settings.shared
     var backgroundColor: Color
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) , settings.showGlassEffects {
-            let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        if #available(iOS 26.0, *), settings.showGlassEffects {
+            let shape = RoundedRectangle(
+                cornerRadius: cornerRadius,
+                style: .continuous
+            )
 
             return AnyView(
                 content
-                    .glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
+                    .glassEffect(
+                        .regular,
+                        in: .rect(cornerRadius: cornerRadius)
+                    )
                     .background(
-                        backgroundColor.opacity(colorScheme == .dark ? 0.2 : 0.3),
+                        backgroundColor.opacity(
+                            colorScheme == .dark ? 0.2 : 0.3
+                        ),
                         in: shape
                     )
                     .clipShape(shape)
                     .overlay(
                         shape
-                            .strokeBorder(.secondary.opacity(colorScheme == .dark ? 0.1:0.2), lineWidth: 1)
+                            .strokeBorder(
+                                .secondary.opacity(
+                                    colorScheme == .dark ? 0.1 : 0.2
+                                ),
+                                lineWidth: 1
+                            )
                     )
             )
         } else {
             return AnyView(
                 content
-                    .background(in: .rect(cornerRadius: cornerRadius))
+                    .background(
+                        (backgroundColor == .clear ? .liquidGlassSubstituteBackground : backgroundColor).opacity(colorScheme == .dark ? 0.7 : 1) ,in: .rect(cornerRadius: cornerRadius))
+                    
             )
         }
     }
@@ -58,7 +73,9 @@ struct LiquidGlassFormModifier: ViewModifier {
                 .padding()
                 .liquidGlass(cornerRadius: 24)
                 .ignoresSafeArea(.all)
-                .listRowInsets(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 1))
+                .listRowInsets(
+                    EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 1)
+                )
         )
     }
 }
@@ -87,7 +104,7 @@ struct LiquidGlassButtonModifier: ViewModifier {
 }
 
 extension View {
-    func liquidGlassFormItem() -> some View{
+    func liquidGlassFormItem() -> some View {
         self.modifier(
             LiquidGlassFormModifier()
         )
@@ -96,19 +113,18 @@ extension View {
 extension Array: @retroactive RawRepresentable where Element: Codable {
     public init?(rawValue: String) {
         guard let data = rawValue.data(using: .utf8),
-              let result = try? JSONDecoder().decode([Element].self, from: data)
+            let result = try? JSONDecoder().decode([Element].self, from: data)
         else { return nil }
         self = result
     }
 
     public var rawValue: String {
         guard let data = try? JSONEncoder().encode(self),
-              let result = String(data: data, encoding: .utf8)
+            let result = String(data: data, encoding: .utf8)
         else { return "[]" }
         return result
     }
 }
-
 
 struct ReorderableString: Identifiable, Codable {
     var id: String
@@ -123,24 +139,29 @@ struct ReorderableString: Identifiable, Codable {
 // 2. Create a clean container struct to hold the array
 struct ReorderableListContainer: Codable, RawRepresentable {
     var items: [ReorderableString]
-    
+
     // Conforming to RawRepresentable safely inside an internal struct
     init?(rawValue: String) {
         guard let data = rawValue.data(using: .utf8),
-              let result = try? JSONDecoder().decode([ReorderableString].self, from: data) else {
+            let result = try? JSONDecoder().decode(
+                [ReorderableString].self,
+                from: data
+            )
+        else {
             return nil
         }
         self.items = result
     }
-    
+
     var rawValue: String {
         guard let data = try? JSONEncoder().encode(items),
-              let result = String(data: data, encoding: .utf8) else {
+            let result = String(data: data, encoding: .utf8)
+        else {
             return "[]"
         }
         return result
     }
-    
+
     // Provide a convenient initializer for default values
     init(_ items: [ReorderableString]) {
         self.items = items
@@ -149,24 +170,30 @@ struct ReorderableListContainer: Codable, RawRepresentable {
 
 @available(iOS 27.0, *)
 extension ReorderableListContainer {
-    mutating func apply(difference: ReorderDifference<ReorderableString.ID, ReorderableSingleCollectionIdentifier>) {
+    mutating func apply(
+        difference: ReorderDifference<
+            ReorderableString.ID, ReorderableSingleCollectionIdentifier
+        >
+    ) {
         guard let sourceID = difference.sources.first,
-              let sourceIndex = items.firstIndex(where: { $0.id == sourceID }) else { return }
-        
+            let sourceIndex = items.firstIndex(where: { $0.id == sourceID })
+        else { return }
+
         let targetIndex: Int
         switch difference.destination.position {
         case .before(let targetID):
-            guard let idx = items.firstIndex(where: { $0.id == targetID }) else { return }
+            guard let idx = items.firstIndex(where: { $0.id == targetID })
+            else { return }
             targetIndex = idx
         case .end:
             targetIndex = items.count
         @unknown default:
             return
         }
-        
+
         let movedElement = items.remove(at: sourceIndex)
-        let destinationIndex = sourceIndex < targetIndex ? targetIndex - 1 : targetIndex
+        let destinationIndex =
+            sourceIndex < targetIndex ? targetIndex - 1 : targetIndex
         items.insert(movedElement, at: destinationIndex)
     }
 }
-

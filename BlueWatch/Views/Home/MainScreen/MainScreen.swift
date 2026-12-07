@@ -102,7 +102,7 @@ struct WatchScreen: View {
     var authManager: AuthManager = AuthManager.shared
     private var CI = CommandInterpreter()
     @EnvironmentObject var bleManager: BLEManager
-    @ObservedObject private var ld: LocalData = LocalData.shared
+    @ObservedObject private var ld: ObservableData = ObservableData.shared
     private var findPhoneAlarm = FindPhoneAlarm()
     func getBattImg(battStr: String) -> String {
         var img: String = "battery.0percent"

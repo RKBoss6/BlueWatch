@@ -20,4 +20,8 @@ class LocalStorage {
     static func getString(forKey key: String) -> String? {
         return UserDefaults.standard.string(forKey: key) ?? ""
     }
+    static func hasValue(forkey key:String) -> Bool{
+        return UserDefaults.standard.object(forKey: key) != nil
+          
+    }
 }

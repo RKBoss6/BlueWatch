@@ -8,6 +8,7 @@
 import Foundation
 import SwiftUI
 import _SwiftData_SwiftUI
+
 struct ChartData: Identifiable {
 
     let id = UUID()
@@ -28,17 +29,23 @@ struct DataChart: View {
     var dataType: DataType
     let isThumbnail: Bool
     let showMarkers: Bool
-    let isHrvGraph:Bool;
+    let isHrvGraph: Bool
     let hourlyMarkers: Int
     let showAverage: Bool
-    let date:Date
-    init(dataType: DataType, color: Color, isThumbnail: Bool, showAverage:Bool = false, date:Date = Date()) {
+    let date: Date
+    init(
+        dataType: DataType,
+        color: Color,
+        isThumbnail: Bool,
+        showAverage: Bool = false,
+        date: Date = Date()
+    ) {
 
         self.color = color
         self.isThumbnail = isThumbnail
         self.suffix = Utils.unitSuffix(dataType: dataType)
         self.dataType = dataType
-        self.date=date
+        self.date = date
         self.isHrvGraph = dataType == .hrv
         let typeRawValue = dataType.rawValue
         if isThumbnail {
@@ -46,7 +53,8 @@ struct DataChart: View {
             self.interactive = false
             self.height = 160
             self.showMarkers = false
-            self.timeAgoSeconds = self.isHrvGraph ? 4 * 24 * 60 * 60 : 12 * 60 * 60
+            self.timeAgoSeconds =
+                self.isHrvGraph ? 4 * 24 * 60 * 60 : 12 * 60 * 60
             self.hourlyMarkers = 3
 
         } else {
@@ -57,21 +65,20 @@ struct DataChart: View {
             self.timeAgoSeconds = self.isHrvGraph ? 7 * 24 * 60 * 60 : 86400
             self.hourlyMarkers = 6
         }
-        
-        
+
         self.showAverage = showAverage
         let dayAgo: Date
 
         if isThumbnail {
             dayAgo = Date().addingTimeInterval(-self.timeAgoSeconds)
         } else {
-            if(isHrvGraph){
+            if isHrvGraph {
                 dayAgo = Date().addingTimeInterval(-self.timeAgoSeconds)
-            }else{
+            } else {
                 dayAgo = Calendar.current.startOfDay(for: date)
             }
         }
-        if(isPreview){
+        if isPreview {
             self.dataType = .test
         }
 
@@ -79,14 +86,12 @@ struct DataChart: View {
             (point.rawType == typeRawValue)
                 && point.timestamp > dayAgo
         }
-        
 
         _filteredPoints = Query(
             filter: predicate,
             sort: \DataPoint.timestamp
         )
 
-        
     }
     private var hrvXDomain: ClosedRange<Date> {
         let calendar = Calendar.current
@@ -102,13 +107,25 @@ struct DataChart: View {
         if dataType == .test {
 
             let now = Date()
-            let calendar:Calendar=Calendar.current
+            let calendar: Calendar = Calendar.current
             let today = calendar.startOfDay(for: Date())
             let hrvTestData: [ChartData] = [
-                ChartData(x: calendar.date(byAdding: .day, value: -3, to: today)!.addingTimeInterval(43200), y: 58),
-                ChartData(x: calendar.date(byAdding: .day, value: -2, to: today)!.addingTimeInterval(43200), y: 64),
-                ChartData(x: calendar.date(byAdding: .day, value: -1, to: today)!.addingTimeInterval(43200), y: 55),
-                ChartData(x: today.addingTimeInterval(43200), y: 60)
+                ChartData(
+                    x: calendar.date(byAdding: .day, value: -3, to: today)!
+                        .addingTimeInterval(43200),
+                    y: 58
+                ),
+                ChartData(
+                    x: calendar.date(byAdding: .day, value: -2, to: today)!
+                        .addingTimeInterval(43200),
+                    y: 64
+                ),
+                ChartData(
+                    x: calendar.date(byAdding: .day, value: -1, to: today)!
+                        .addingTimeInterval(43200),
+                    y: 55
+                ),
+                ChartData(x: today.addingTimeInterval(43200), y: 60),
             ]
             let mockPoints: [ChartData] = [
 
@@ -136,6 +153,7 @@ struct DataChart: View {
             ].sorted(by: { $0.x < $1.x })
 
             LineChartView(
+                dataType:dataType,
                 data: isHrvGraph ? hrvTestData : mockPoints,
                 color: color,
                 isTimewise: !isHrvGraph,
@@ -148,7 +166,7 @@ struct DataChart: View {
                 hoursMarked: hourlyMarkers,
                 showAverage: showAverage,
                 isThumbnail: isThumbnail,
-                date:date,
+                date: date,
 
             )
 
@@ -159,6 +177,7 @@ struct DataChart: View {
             }
 
             LineChartView(
+                dataType:dataType,
                 data: chartData,
                 color: color,
                 isTimewise: !isHrvGraph,
@@ -171,7 +190,7 @@ struct DataChart: View {
                 hoursMarked: hourlyMarkers,
                 showAverage: showAverage,
                 isThumbnail: isThumbnail,
-                date:date
+                date: date
             )
         }
     }
@@ -181,4 +200,3 @@ struct DataChart: View {
     DataChart(dataType: .hrv, color: .graphPink, isThumbnail: false)
         .appBackground()
 }
-

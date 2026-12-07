@@ -112,7 +112,7 @@ struct MoreScreen: View {
                     HStack {
                         Text("Needs Bangle.js BlueWatch version:")
                         Spacer()
-                        Text("v0.05")
+                        Text("v0.06")
                             .bold()
                     }
 

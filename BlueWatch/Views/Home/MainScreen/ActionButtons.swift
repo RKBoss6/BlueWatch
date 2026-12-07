@@ -11,10 +11,8 @@ struct ActionButtons: View {
     @ObservedObject var bleManager = BLEManager.shared
     @State private var findingWatch = false
     @Environment(\.isPreview) var isPreview
-    @State private var showLocationConfirmation = false
-    @State private var showTimeConfirmation = false
-    @State private var showWeatherConfirmation = false
-
+    @State private var showAlert = false
+    @State private var alertText=""
     var body: some View {
         ScrollView(.horizontal) {
             HStack {
@@ -50,7 +48,8 @@ struct ActionButtons: View {
 
                 Button {
                     DataSendManager.sendCurrentTime()
-                    showTimeConfirmation = true
+                    alertText="Successfully updated time!"
+                    showAlert = true
                 } label: {
                     HStack {
                         Image(systemName: "clock.fill")
@@ -60,23 +59,13 @@ struct ActionButtons: View {
                     .padding(10)
 
                 }
+                .tint(.accent)
                 .disabled(!isPreview && !bleManager.isConnected)
                 .buttonStyle(.borderedProminent)
-                .tint(.accent)
-                .alert(
-                    "Successfully updated time!",
-                    isPresented: $showTimeConfirmation
-                ) {
-                    // Default action button
-                    Button("OK", role: .cancel) {
-
-                    }
-                    .tint(.primary)
-
-                }
                 Button {
                     DataSendManager.sendCurrentLocation()
-                    showLocationConfirmation = true
+                    alertText="Successfully updated time!"
+                    showAlert = true
                 } label: {
                     HStack {
                         Image(systemName: "location.fill")
@@ -90,21 +79,13 @@ struct ActionButtons: View {
 
                 .disabled(!isPreview && !bleManager.isConnected)
                 .buttonStyle(.borderedProminent)
-                .alert(
-                    "Successfully updated location!",
-                    isPresented: $showLocationConfirmation
-                ) {
-                    // Default action button
-                    Button("OK", role: .cancel) {
-
-                    }
-                    .tint(.primary)
-
-                }
-
+                
                 Button {
                     DataSendManager.sendCurrentWeather()
-                    showWeatherConfirmation = true
+                    alertText = WeatherManager.shared.rateLimitCleared()
+                    ? "Successfully updated weather!"
+                    : "Weather request ignored due to rate limit. Try again later."
+                    showAlert = true
                 } label: {
                     HStack {
                         Image(systemName: "cloud.sun.fill")
@@ -117,20 +98,8 @@ struct ActionButtons: View {
                 .disabled(!bleManager.isConnected && !isPreview)
                 .buttonStyle(.borderedProminent)
                 .padding(.trailing)
-                .alert(
-                    WeatherManager.shared.rateLimitCleared()
-                        ? "Successfully updated weather!"
-                        : "Weather request ignored due to rate limit. Try again later.",
-                    isPresented: $showWeatherConfirmation
-                ) {
-                    // Default action button
-                    Button("OK", role: .cancel) {
-
-                    }
-                    .tint(.primary)
-
-                }
                 .tint(.accent)
+
 
             }
         }
@@ -153,6 +122,18 @@ struct ActionButtons: View {
             }
         )
         .ignoresSafeArea(edges: .leading)
+        .alert(
+            alertText,
+            isPresented: $showAlert
+        ) {
+            // Default action button
+            Button("OK", role: .cancel) {
+
+            }
+            .tint(.primary)
+
+        }
+
     }
 }
 

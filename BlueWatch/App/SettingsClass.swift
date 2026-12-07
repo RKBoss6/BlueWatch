@@ -125,6 +125,12 @@ public class Settings: ObservableObject {
             LocalStorage.set(showHrThumb, forKey: showHrThumbKey)
         }
     }
+    private var keepScreenAwakeOnAppLoaderKey: String = "keepScreenAwakeOnAppLoader"
+    @Published public var keepScreenAwakeOnAppLoader: Bool {
+        didSet {
+            LocalStorage.set(keepScreenAwakeOnAppLoader, forKey: keepScreenAwakeOnAppLoaderKey)
+        }
+    }
     private var showRestingCalThumbKey: String = "showRestingCalThumb"
     @Published public var showRestingCalThumb: Bool {
         didSet {
@@ -206,7 +212,8 @@ public class Settings: ObservableObject {
             updateTimeOnConnectKey:true,
             updateTimeOnSignificantChangeKey:true,
             showGlassEffectsKey:true,
-            showHrvThumbKey:true
+            showHrvThumbKey:true,
+            keepScreenAwakeOnAppLoaderKey:true
 
         ])
         // load
@@ -238,6 +245,8 @@ public class Settings: ObservableObject {
         showStepsThumb = LocalStorage.getBool(forKey: showStepsThumbKey) ?? true
         showActiveCalThumb =
             LocalStorage.getBool(forKey: showActiveCalThumbKey) ?? true
+        keepScreenAwakeOnAppLoader =
+            LocalStorage.getBool(forKey: keepScreenAwakeOnAppLoaderKey) ?? true
         showRestingCalThumb =
             LocalStorage.getBool(forKey: showRestingCalThumbKey) ?? true
         showHrvThumb =
