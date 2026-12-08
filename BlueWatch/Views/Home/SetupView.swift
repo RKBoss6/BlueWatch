@@ -141,7 +141,7 @@ struct SetupView: View {
             .liquidGlassButton()
 
             .padding(.horizontal)
-            if isPreview {
+            if isPreview || UIDevice.isSimulator{
                 Button {
                     navigateToNextScreen = true
                 } label: {
@@ -172,5 +172,14 @@ struct SetupView: View {
             body2Text: "You can always change this later in System Settings"
         )
 
+    }
+}
+extension UIDevice {
+    static var isSimulator: Bool {
+        #if targetEnvironment(simulator)
+        return true
+        #else
+        return false
+        #endif
     }
 }
